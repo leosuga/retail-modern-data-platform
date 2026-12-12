@@ -1,0 +1,39 @@
+config {
+  type: "incremental",
+  schema: "retail_gold",
+  uniqueKey: ["snapshot_date", "store_id", "product_id"],
+  bigquery: {
+    partitionBy: "snapshot_date",
+    clusterBy: ["store_id", "product_id"],
+    requirePartitionFilter: true
+  },
+  description: "Daily store x SKU inventory health fact surfacing Curve A stockouts, Curve C overstock, and phantom inventory anomalies."
+}
+
+SELECT
+  DATE(inv.snapshot_date) AS snapshot_date,
+  inv.store_id,
+  inv.product_id,
+  p.category,
+  p.abc_class,
+  CAST(inv.system_stock_qty AS INT64) AS system_stock_qty,
+  CAST(inv.avg_daily_sales_qty AS FLOAT64) AS avg_daily_sales_qty,
+  ROUND(SAFE_DIVIDE(inv.system_stock_qty, NULLIF(inv.avg_daily_sales_qty, 0)), 1) AS days_of_supply,
+  CAST(inv.days_since_last_sale AS INT64) AS days_since_last_sale,
+  CAST(inv.stockout_flag AS BOOL) AS stockout_flag,
+  CAST(inv.overstock_flag AS BOOL) AS overstock_flag,
+  CAST(inv.phantom_inventory_flag AS BOOL) AS phantom_inventory_flag,
+  ROUND(inv.system_stock_qty * p.unit_cost_brl, 2) AS stock_value_at_cost_brl,
+  CASE
+    WHEN inv.stockout_flag AND p.abc_class = "A"
+      THEN ROUND(inv.avg_daily_sales_qty * p.list_price_brl * 7, 2)
+    ELSE NUMERIC '0.00'
+  END AS estimated_7d_lost_revenue_brl
+FROM ${ref("retail_bronze", "inventory_daily_snapshots")} AS inv
+INNER JOIN ${ref("int_dim_product_scd2")} AS p
+  ON inv.product_id = p.product_id
+  AND DATE(inv.snapshot_date) >= p.effective_from
+  AND DATE(inv.snapshot_date) <= COALESCE(p.effective_to, DATE("9999-12-31"))
+${when(incremental(), `
+  WHERE DATE(inv.snapshot_date) >= DATE_SUB(CURRENT_DATE(), INTERVAL 3 DAY)
+`)}

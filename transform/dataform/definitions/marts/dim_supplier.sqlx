@@ -1,0 +1,18 @@
+config {
+  type: "table",
+  schema: "retail_gold",
+  description: "Industrial suppliers dimension with contractual lead-time SLAs and payment terms (PMP) for supply-chain and cash-conversion analysis.",
+  assertions: {
+    uniqueKey: ["supplier_id"],
+    nonNull: ["supplier_id", "supplier_name", "contract_lead_time_days", "payment_terms_days"]
+  }
+}
+
+SELECT
+  supplier_id,
+  supplier_name,
+  category_specialty,
+  CAST(contract_lead_time_days AS INT64) AS contract_lead_time_days,
+  CAST(payment_terms_days AS INT64) AS payment_terms_days,
+  state
+FROM ${ref("retail_bronze", "suppliers")}

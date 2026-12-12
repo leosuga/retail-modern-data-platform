@@ -1,0 +1,5 @@
+defaultProject: retail-modern-data-platform
+defaultLocation: southamerica-east1
+defaultDataset: retail_gold
+defaultAssertionDataset: retail_assertions
+dataformCoreVersion: 3.0.0

@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+*.json
+!data/raw_olist/*.gitkeep
+!pyproject.toml
+!transform/**/package.json
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Generated Local Data & Warehouse Artifacts
+data/bronze/*.csv
+data/bronze/*.parquet
+data/gold/*.csv
+data/gold/*.parquet
+data/gold/manifest.json
+data/warehouse/*.db
+data/warehouse/*.duckdb
+transform/dbt/target/
+transform/dbt/logs/
+transform/dbt/dbt_packages/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

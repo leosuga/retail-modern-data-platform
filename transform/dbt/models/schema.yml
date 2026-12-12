@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: dim_store
+    description: "Conformed physical stores, e-commerce channel, and distribution centers."
+    columns:
+      - name: store_id
+        tests: [unique, not_null]
+
+  - name: dim_supplier
+    description: "Industrial suppliers with contractual lead-time SLAs and payment terms (PMP)."
+    columns:
+      - name: supplier_id
+        tests: [unique, not_null]
+
+  - name: dim_product_scd2
+    description: "Slowly Changing Dimension Type 2 for product CMV replacement cost and list price history."
+    columns:
+      - name: product_version_sk
+        tests: [unique, not_null]
+      - name: product_id
+        tests: [not_null]
+      - name: unit_cost_brl
+        tests: [not_null]
+
+  - name: dim_customer_rfm
+    description: "Customer RFM segmentation derived from financially recognized omnichannel sales."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: rfm_segment
+        tests: [not_null]
+
+  - name: dim_date_retail
+    description: "Commercial retail calendar dimension (4-5-4 fiscal week alignment & promotional flags)."
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: fct_sales_omnicanal
+    description: "Gold omnichannel sales mart (Sell-out) with point-in-time SCD2 cost attribution and P&L reconciliation."
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: order_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date_retail')
+              field: date_key
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_store')
+              field: store_id
+      - name: product_version_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product_scd2')
+              field: product_version_sk
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer_rfm')
+              field: customer_id
+
+  - name: fct_inventory_daily
+    description: "Daily store x SKU inventory health mart surfacing Curve A stockouts, Curve C overstock, and phantom inventory."
+    columns:
+      - name: snapshot_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date_retail')
+              field: date_key
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_store')
+              field: store_id
+
+  - name: fct_sell_in_purchases
+    description: "Sell-in supplier purchase order deliveries fact tracking lead time, shortages, fill rate, and OTIF."
+    columns:
+      - name: delivery_id
+        tests: [unique, not_null]
+      - name: supplier_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_supplier')
+              field: supplier_id
+      - name: destination_store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_store')
+              field: store_id
+      - name: delivery_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date_retail')
+              field: date_key

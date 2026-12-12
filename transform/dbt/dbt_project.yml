@@ -1,0 +1,15 @@
+name: retail_modern_data_platform
+version: "1.0.0"
+config-version: 2
+
+profile: retail_bigquery
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  retail_modern_data_platform:
+    marts:
+      +materialized: table

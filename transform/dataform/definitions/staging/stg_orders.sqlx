@@ -1,0 +1,37 @@
+config {
+  type: "view",
+  schema: "retail_silver",
+  description: "Cleaned and standardized omnichannel order line items with explicit financial eligibility flags.",
+  assertions: {
+    uniqueKey: ["order_id", "order_item_seq"],
+    nonNull: ["order_id", "order_date", "store_id", "product_id", "order_status"]
+  }
+}
+
+SELECT
+  h.order_id,
+  i.order_item_seq,
+  h.customer_id,
+  h.store_id,
+  h.channel,
+  h.order_status,
+  DATE(h.order_date) AS order_date,
+  TIMESTAMP(h.order_timestamp) AS order_timestamp,
+  i.product_id,
+  CAST(i.quantity AS INT64) AS quantity,
+  CAST(i.gross_unit_price_brl AS NUMERIC) AS gross_unit_price_brl,
+  CAST(i.discount_brl AS NUMERIC) AS discount_brl,
+  CAST(i.tax_rate AS NUMERIC) AS tax_rate,
+  CAST(h.freight_brl AS NUMERIC) AS order_freight_brl,
+  -- Commercial captures include all non-canceled orders; Finance recognizes only delivered/invoiced net of returns
+  CASE
+    WHEN h.order_status IN ("delivered", "invoiced") THEN TRUE
+    ELSE FALSE
+  END AS is_financially_recognized
+FROM ${ref("retail_bronze", "order_headers")} AS h
+INNER JOIN ${ref("retail_bronze", "order_items")} AS i
+  ON h.order_id = i.order_id
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY h.order_id, i.order_item_seq
+  ORDER BY h.order_timestamp DESC
+) = 1

@@ -1,0 +1,64 @@
+config {
+  type: "incremental",
+  schema: "retail_gold",
+  uniqueKey: ["order_id", "order_item_seq"],
+  bigquery: {
+    partitionBy: "order_date",
+    clusterBy: ["store_id", "product_id"],
+    requirePartitionFilter: true
+  },
+  description: "Gold omnichannel sales fact with point-in-time SCD2 CMV cost lookup and Commercial vs. Financial P&L reconciliation columns.",
+  assertions: {
+    uniqueKey: ["order_id", "order_item_seq"],
+    nonNull: ["order_id", "order_date", "store_id", "product_version_sk", "net_invoiced_revenue_brl"]
+  }
+}
+
+SELECT
+  o.order_id,
+  o.order_item_seq,
+  o.order_date,
+  o.customer_id,
+  o.store_id,
+  o.channel,
+  o.order_status,
+  o.is_financially_recognized,
+  o.product_id,
+  p.product_version_sk,
+  p.category,
+  p.abc_class,
+  o.quantity,
+  ROUND(o.quantity * o.gross_unit_price_brl, 2) AS gross_captured_revenue_brl,
+  ROUND(o.discount_brl, 2) AS discount_brl,
+  CASE
+    WHEN o.is_financially_recognized
+      THEN ROUND((o.quantity * o.gross_unit_price_brl - o.discount_brl) * o.tax_rate, 2)
+    ELSE NUMERIC '0.00'
+  END AS tax_brl,
+  CASE
+    WHEN o.is_financially_recognized
+      THEN ROUND((o.quantity * o.gross_unit_price_brl - o.discount_brl) * (1 - o.tax_rate), 2)
+    ELSE NUMERIC '0.00'
+  END AS net_invoiced_revenue_brl,
+  CASE
+    WHEN o.is_financially_recognized
+      THEN ROUND(o.quantity * p.unit_cost_brl, 2)
+    ELSE NUMERIC '0.00'
+  END AS historical_cogs_brl,
+  CASE
+    WHEN o.is_financially_recognized
+      THEN ROUND(
+        (o.quantity * o.gross_unit_price_brl - o.discount_brl) * (1 - o.tax_rate)
+        - (o.quantity * p.unit_cost_brl),
+        2
+      )
+    ELSE NUMERIC '0.00'
+  END AS historical_gross_margin_brl
+FROM ${ref("stg_orders")} AS o
+INNER JOIN ${ref("int_dim_product_scd2")} AS p
+  ON o.product_id = p.product_id
+  AND o.order_date >= p.effective_from
+  AND o.order_date <= COALESCE(p.effective_to, DATE("9999-12-31"))
+${when(incremental(), `
+  WHERE o.order_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 3 DAY)
+`)}

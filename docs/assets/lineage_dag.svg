@@ -1,0 +1,129 @@
+<svg viewBox="0 0 980 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retail Modern Data Platform Lineage DAG">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-3%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="980" height="420" rx="12" fill="#ffffff"/>
+  <rect x="10" y="10" width="960" height="400" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="26" y="36" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#0f172a">
+    Retail Modern Data Platform — End-to-End Medallion Lineage DAG
+  </text>
+  <text x="26" y="53" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.5" fill="#475569">
+    Dataform (SQLX) + dbt Core Mirror | BigQuery Partitioned/Clustered + Local Zero-Credential SQL Engine
+  </text>
+
+  <!-- Column 1: Sources & Bronze -->
+  <rect x="24" y="72" width="188" height="318" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" filter="url(#shadow)"/>
+  <rect x="24" y="72" width="188" height="26" rx="8" fill="#475569"/>
+  <text x="34" y="89" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">1. BRONZE / INGESTION</text>
+
+  <rect x="34" y="108" width="168" height="62" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="42" y="125" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f172a">Hybrid Sources</text>
+  <text x="42" y="140" font-family="sans-serif" font-size="9" fill="#334155">• Olist CSVs (CC BY-NC-SA 4.0)</text>
+  <text x="42" y="153" font-family="sans-serif" font-size="9" fill="#334155">• Deterministic Gen (seed=42)</text>
+
+  <rect x="34" y="182" width="168" height="194" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="42" y="199" font-family="sans-serif" font-size="10" font-weight="700" fill="#1e40af">Pydantic v2 Contracts</text>
+  <text x="42" y="213" font-family="sans-serif" font-size="8.5" fill="#475569">extra="forbid" (7 Bronze tables)</text>
+  <text x="42" y="232" font-family="monospace" font-size="8.8" fill="#0f172a">• stores (49)</text>
+  <text x="42" y="248" font-family="monospace" font-size="8.8" fill="#0f172a">• suppliers (12)</text>
+  <text x="42" y="264" font-family="monospace" font-size="8.8" fill="#0f172a">• product_cost_history</text>
+  <text x="42" y="280" font-family="monospace" font-size="8.8" fill="#0f172a">• order_headers (5,039)</text>
+  <text x="42" y="296" font-family="monospace" font-size="8.8" fill="#0f172a">• order_items (8,063)</text>
+  <text x="42" y="312" font-family="monospace" font-size="8.8" fill="#0f172a">• supplier_deliveries</text>
+  <text x="42" y="328" font-family="monospace" font-size="8.8" fill="#0f172a">• inventory_snapshots</text>
+  <text x="42" y="356" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#1d4ed8">data/bronze/*.csv (+parquet)</text>
+
+  <!-- Column 2: Silver -->
+  <rect x="242" y="72" width="176" height="318" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" filter="url(#shadow)"/>
+  <rect x="242" y="72" width="176" height="26" rx="8" fill="#0f766e"/>
+  <text x="252" y="89" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">2. SILVER / STAGING</text>
+
+  <rect x="252" y="114" width="156" height="96" rx="6" fill="#f0fdfa" stroke="#14b8a6"/>
+  <text x="260" y="132" font-family="monospace" font-size="9.8" font-weight="700" fill="#115e59">stg_orders</text>
+  <text x="260" y="148" font-family="sans-serif" font-size="8.8" fill="#334155">• Deduplication (QUALIFY)</text>
+  <text x="260" y="162" font-family="sans-serif" font-size="8.8" fill="#334155">• Financial eligibility flag</text>
+  <text x="260" y="176" font-family="sans-serif" font-size="8.8" fill="#334155">• Returns &amp; cancellations</text>
+  <text x="260" y="190" font-family="sans-serif" font-size="8.8" fill="#334155">• Tax &amp; discount typing</text>
+
+  <rect x="252" y="232" width="156" height="108" rx="6" fill="#f0fdfa" stroke="#14b8a6"/>
+  <text x="260" y="250" font-family="monospace" font-size="9.5" font-weight="700" fill="#115e59">int_dim_product_scd2</text>
+  <text x="260" y="266" font-family="sans-serif" font-size="8.8" fill="#334155">• Surrogate key per version</text>
+  <text x="260" y="280" font-family="sans-serif" font-size="8.8" fill="#334155">• Historical CMV (unit_cost)</text>
+  <text x="260" y="294" font-family="sans-serif" font-size="8.8" fill="#334155">• effective_from / to</text>
+  <text x="260" y="308" font-family="sans-serif" font-size="8.8" fill="#334155">• Temporal overlap check</text>
+  <text x="260" y="324" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#0f766e">140 versions / 60 SKUs</text>
+
+  <!-- Column 3: Gold Star Schema -->
+  <rect x="448" y="72" width="290" height="318" rx="8" fill="#ffffff" stroke="#ca8a04" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="448" y="72" width="290" height="26" rx="8" fill="#b45309"/>
+  <text x="458" y="89" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">3. GOLD / STAR SCHEMA (3 Facts + 5 Dims)</text>
+
+  <!-- Dimensions box -->
+  <rect x="458" y="106" width="270" height="106" rx="6" fill="#fefce8" stroke="#eab308"/>
+  <text x="466" y="122" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#854d0e">CONFORMED DIMENSIONS (5)</text>
+  <text x="466" y="138" font-family="monospace" font-size="8.6" fill="#0f172a">dim_product_scd2  (Point-in-time CMV)</text>
+  <text x="466" y="153" font-family="monospace" font-size="8.6" fill="#0f172a">dim_store         (45 Stores, E-comm, 3 DCs)</text>
+  <text x="466" y="168" font-family="monospace" font-size="8.6" fill="#0f172a">dim_supplier      (12 Suppliers, SLA &amp; PMP)</text>
+  <text x="466" y="183" font-family="monospace" font-size="8.6" fill="#0f172a">dim_customer_rfm  (1,368 RFM Segments)</text>
+  <text x="466" y="198" font-family="monospace" font-size="8.6" fill="#0f172a">dim_date_retail   (180d, 4-5-4 &amp; Promo)</text>
+
+  <!-- Facts box -->
+  <rect x="458" y="220" width="270" height="160" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="466" y="236" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#9a3412">GOLD FACTS (3) — Partitioned &amp; Clustered</text>
+
+  <rect x="466" y="244" width="254" height="40" rx="4" fill="#ffffff" stroke="#fdba74"/>
+  <text x="474" y="259" font-family="monospace" font-size="9" font-weight="700" fill="#0f172a">fct_sales_omnicanal (Sell-out)</text>
+  <text x="474" y="274" font-family="sans-serif" font-size="8.2" fill="#475569">P&amp;L Reconciliation (R$ 0 gap) + SCD2 Margin</text>
+
+  <rect x="466" y="290" width="254" height="40" rx="4" fill="#ffffff" stroke="#fdba74"/>
+  <text x="474" y="305" font-family="monospace" font-size="9" font-weight="700" fill="#0f172a">fct_inventory_daily (Stock Tower)</text>
+  <text x="474" y="320" font-family="sans-serif" font-size="8.2" fill="#475569">Curve A Stockouts, Overstock &amp; Phantom Inv.</text>
+
+  <rect x="466" y="336" width="254" height="38" rx="4" fill="#ffffff" stroke="#fdba74"/>
+  <text x="474" y="351" font-family="monospace" font-size="9" font-weight="700" fill="#0f172a">fct_sell_in_purchases (Supply Chain)</text>
+  <text x="474" y="365" font-family="sans-serif" font-size="8.2" fill="#475569">POs, Fill Rate, Lead Time &amp; OTIF Compliance</text>
+
+  <!-- Column 4: Consumption & Governance -->
+  <rect x="768" y="72" width="188" height="318" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4" filter="url(#shadow)"/>
+  <rect x="768" y="72" width="188" height="26" rx="8" fill="#1d4ed8"/>
+  <text x="778" y="89" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">4. SERVING &amp; QUALITY</text>
+
+  <rect x="778" y="108" width="168" height="84" rx="6" fill="#eff6ff" stroke="#60a5fa"/>
+  <text x="786" y="125" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#1e40af">Export Gold Marts</text>
+  <text x="786" y="140" font-family="monospace" font-size="8.4" fill="#0f172a">data/gold/*.csv (+pq)</text>
+  <text x="786" y="155" font-family="sans-serif" font-size="8.3" fill="#334155">Ready for P0.2 Fabric</text>
+  <text x="786" y="168" font-family="sans-serif" font-size="8.3" fill="#334155">Lakehouse &amp; Power BI</text>
+  <text x="786" y="182" font-family="sans-serif" font-size="8.3" fill="#1d4ed8">+ manifest.json</text>
+
+  <rect x="778" y="202" width="168" height="84" rx="6" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="786" y="219" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#166534">BigQuery FinOps</text>
+  <text x="786" y="234" font-family="sans-serif" font-size="8.4" fill="#334155">• partitionBy date</text>
+  <text x="786" y="248" font-family="sans-serif" font-size="8.4" fill="#334155">• clusterBy store, sku</text>
+  <text x="786" y="262" font-family="sans-serif" font-size="8.4" fill="#334155">• requirePartitionFilter</text>
+  <text x="786" y="276" font-family="sans-serif" font-size="8.4" fill="#15803d">• 3-day MERGE window</text>
+
+  <rect x="778" y="296" width="168" height="82" rx="6" fill="#faf5ff" stroke="#c084fc"/>
+  <text x="786" y="313" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#6b21a8">Quality &amp; CI/CD</text>
+  <text x="786" y="328" font-family="sans-serif" font-size="8.4" fill="#334155">• 13 DQ Assertions (PASS)</text>
+  <text x="786" y="342" font-family="sans-serif" font-size="8.4" fill="#334155">• pytest unit/margin suite</text>
+  <text x="786" y="356" font-family="sans-serif" font-size="8.4" fill="#334155">• ruff + GitHub Actions</text>
+  <text x="786" y="370" font-family="sans-serif" font-size="8.4" fill="#6b21a8">• Zero-gap P&amp;L audit</text>
+
+  <!-- Arrows -->
+  <line x1="212" y1="220" x2="239" y2="162" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="212" y1="264" x2="239" y2="282" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="418" y1="162" x2="445" y2="262" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="418" y1="286" x2="445" y2="150" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="418" y1="286" x2="445" y2="310" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="738" y1="150" x2="765" y2="150" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="738" y1="264" x2="765" y2="244" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="738" y1="336" x2="765" y2="336" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)"/>
+</svg>

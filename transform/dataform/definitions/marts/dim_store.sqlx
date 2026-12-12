@@ -1,0 +1,21 @@
+config {
+  type: "table",
+  schema: "retail_gold",
+  description: "Conformed omnichannel locations dimension covering 45 physical stores, e-commerce channel, and 3 distribution centers.",
+  assertions: {
+    uniqueKey: ["store_id"],
+    nonNull: ["store_id", "channel", "region", "state"]
+  }
+}
+
+SELECT
+  store_id,
+  store_code,
+  store_name,
+  channel,
+  region,
+  state,
+  city,
+  DATE(opened_date) AS opened_date,
+  CAST(same_store_eligible AS BOOL) AS same_store_eligible
+FROM ${ref("retail_bronze", "stores")}

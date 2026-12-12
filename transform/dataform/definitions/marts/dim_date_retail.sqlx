@@ -1,0 +1,34 @@
+config {
+  type: "table",
+  schema: "retail_gold",
+  description: "Commercial retail calendar dimension supporting 4-5-4 fiscal week alignment, weekends, and promotional cycles.",
+  assertions: {
+    uniqueKey: ["date_key"],
+    nonNull: ["date_key", "year", "month", "fiscal_quarter"]
+  }
+}
+
+WITH bounds AS (
+  SELECT
+    LEAST(
+      (SELECT MIN(order_date) FROM ${ref("stg_orders")}),
+      (SELECT MIN(DATE(po_date)) FROM ${ref("retail_bronze", "supplier_deliveries")})
+    ) AS min_date,
+    GREATEST(
+      (SELECT MAX(order_date) FROM ${ref("stg_orders")}),
+      (SELECT MAX(DATE(delivery_date)) FROM ${ref("retail_bronze", "supplier_deliveries")}),
+      (SELECT MAX(DATE(snapshot_date)) FROM ${ref("retail_bronze", "inventory_daily_snapshots")})
+    ) AS max_date
+)
+SELECT
+  date_key,
+  EXTRACT(YEAR FROM date_key) AS year,
+  EXTRACT(MONTH FROM date_key) AS month,
+  EXTRACT(DAY FROM date_key) AS day_of_month,
+  CONCAT("Q", CAST(EXTRACT(QUARTER FROM date_key) AS STRING)) AS fiscal_quarter,
+  CAST(FLOOR((EXTRACT(DAYOFYEAR FROM date_key) - 1) / 7) + 1 AS INT64) AS nrf_454_week,
+  EXTRACT(DAYOFWEEK FROM date_key) AS day_of_week,
+  FORMAT_DATE("%A", date_key) AS day_name,
+  EXTRACT(DAYOFWEEK FROM date_key) IN (1, 7) AS is_weekend,
+  (EXTRACT(DAY FROM date_key) <= 7 OR EXTRACT(MONTH FROM date_key) = 11) AS is_promotional_week
+FROM bounds, UNNEST(GENERATE_DATE_ARRAY(bounds.min_date, bounds.max_date)) AS date_key
